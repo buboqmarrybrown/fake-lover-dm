@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Imagination DM Chat</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #fafafa;
+    }
+
+    .dm-container {
+      max-width: 400px;
+      height: 100vh;
+      margin: auto;
+      display: flex;
+      flex-direction: column;
+      background-color: white;
+      border-left: 1px solid #ddd;
+      border-right: 1px solid #ddd;
+    }
+
+    .dm-header {
+      padding: 15px;
+      background-color: #ffffff;
+      border-bottom: 1px solid #ddd;
+      text-align: center;
+      font-weight: bold;
+      position: sticky;
+      top: 0;
+    }
+
+    .chat-box {
+      flex-grow: 1;
+      overflow-y: auto;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .message {
+      max-width: 75%;
+      padding: 10px 15px;
+      border-radius: 18px;
+      font-size: 14px;
+      position: relative;
+      line-height: 1.4;
+      display: inline-block;
+    }
+
+    .from-partner {
+      align-self: flex-start;
+      background-color: #efefef;
+      border-top-left-radius: 0;
+    }
+
+    .from-user {
+      align-self: flex-end;
+      background-color: #cce5ff;
+      border-top-right-radius: 0;
+    }
+
+    .timestamp {
+      font-size: 10px;
+      color: #888;
+      margin-top: 2px;
+    }
+
+    .input-area {
+      display: flex;
+      border-top: 1px solid #ddd;
+      padding: 10px;
+      gap: 10px;
+    }
+
+    input[type="text"] {
+      flex-grow: 1;
+      padding: 10px;
+      border-radius: 25px;
+      border: 1px solid #ccc;
+      outline: none;
+    }
+
+    button {
+      background-color: #0095f6;
+      color: white;
+      border: none;
+      border-radius: 20px;
+      padding: 10px 16px;
+      cursor: pointer;
+    }
+
+    .start-screen {
+      padding: 20px;
+      text-align: center;
+    }
+
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+<div class="dm-container">
+  <div class="dm-header" id="chatHeader">Imagination DM</div>
+
+  <div class="start-screen" id="startScreen">
+    <h3>Start Your Sweet Chat 💖</h3>
+    <input type="text" id="partnerName" placeholder="Imagination Partner's Name">
+    <br><br>
+    <button onclick="startChat()">Start</button>
+  </div>
+
+  <div class="chat-box hidden" id="chatBox">
+    <!-- Chat messages will be injected here -->
+  </div>
+
+  <div class="input-area hidden" id="inputArea">
+    <input type="text" id="userInput" placeholder="Type your reply..." onkeydown="if(event.key === 'Enter') sendReply()">
+    <button onclick="sendReply()">Send</button>
+  </div>
+</div>
+
+<script>
+  let partnerName = '';
+  let step = 0;
+  let userName = '';
+  const chatBox = document.getElementById('chatBox');
+  const inputArea = document.getElementById('inputArea');
+  const userInput = document.getElementById('userInput');
+  const chatHeader = document.getElementById('chatHeader');
+
+  function addMessage(text, from = 'partner') {
+    const messageEl = document.createElement('div');
+    messageEl.classList.add('message');
+    messageEl.classList.add(from === 'user' ? 'from-user' : 'from-partner');
+    messageEl.innerHTML = text;
+
+    const timestamp = document.createElement('div');
+    timestamp.classList.add('timestamp');
+    timestamp.textContent = new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+
+    messageEl.appendChild(timestamp);
+    chatBox.appendChild(messageEl);
+    chatBox.scrollTop = chatBox.scrollHeight;
+  }
+
+  function startChat() {
+    partnerName = document.getElementById('partnerName').value.trim();
+    if (partnerName === "") {
+      alert("Please enter a name.");
+      return;
+    }
+
+    chatHeader.textContent = partnerName;
+    document.getElementById('startScreen').classList.add('hidden');
+    chatBox.classList.remove('hidden');
+    inputArea.classList.remove('hidden');
+
+    setTimeout(() => {
+      addMessage(`HAI AWAKKK 💕`, 'partner');
+    }, 500);
+    step = 1;
+  }
+
+  function sendReply() {
+    const reply = userInput.value.trim();
+    if (reply === "") return;
+
+    addMessage(reply, 'user');
+    userInput.value = "";
+
+    setTimeout(() => {
+      handleConversation(reply);
+    }, 800);
+  }
+
+  function handleConversation(reply) {
+    if (step === 1) {
+      addMessage("Siapa nama awak? 😘", 'partner');
+      step++;
+    } else if (step === 2) {
+      userName = reply;
+      addMessage(`Haiii ${userName} sayanggg 💖`, 'partner');
+      step++;
+      // Conversation ends here. Add more steps if desired.
+    }
+  }
+</script>
+
+</body>
+</html>
